@@ -11,7 +11,13 @@ Photos: `pics/` (arena overview x2, hand sketch of robot + arena).
 - Diameter ~34 cm
 - LiDAR on top, 13.5 cm from rear edge, 20.5 cm from front edge, centred left/right
   -> LiDAR is ~3.5 cm BEHIND robot centre (x_offset = -0.035 m, y_offset = 0)
-- LiDAR 0-degree direction: unknown, to be determined from scan data
+- LiDAR 0-degree direction = robot forward (yaw 0), angles CCW positive. Verified from `map_scan_start`:
+  180 deg -> 0.413 m (left wall behind), -90 deg -> 2.21 m (bottom wall), +90 deg -> 2.51 m (top wall),
+  box 2 seen at ~-15 deg, box 1 at ~+75 deg.
+- Scan: frame_id `laser`, 720 beams, angle_increment 0.5 deg, range 0.15-12 m, ~7.9 Hz.
+  Static range noise (std over 215 scans): ~1-4 mm on walls, ~10 mm at grazing angles/edges.
+- TF: Create 3 publishes `odom -> base_link` on `/robot_9/tf`; there is NO `base_link -> laser` transform
+  (must be added: x=-0.035, y=0, yaw=0).
 
 ## Arena (not a perfect rectangle: walls have small jogs)
 Frame: origin = bottom-left inner corner, x along bottom wall (to the right), y along left wall (up).
