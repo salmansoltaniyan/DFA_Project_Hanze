@@ -1,0 +1,73 @@
+# Lab measurements — 2026-12-04 (robot_9)
+
+Photos: `pics/` (arena overview x2, hand sketch of robot + arena).
+
+## System
+- ROS 2 Jazzy, bags stored as mcap, bridge computer hostname `create3`
+- Robot namespace: `/robot_9/...`, LiDAR topic: `/scan` (no namespace)
+- Measured rates: `/scan` ~7.9 Hz, `/robot_9/imu` ~33.6 Hz, `/robot_9/wheel_vels` ~31.2 Hz
+
+## Robot
+- Diameter ~34 cm
+- LiDAR on top, 13.5 cm from rear edge, 20.5 cm from front edge, centred left/right
+  -> LiDAR is ~3.5 cm BEHIND robot centre (x_offset = -0.035 m, y_offset = 0)
+- LiDAR 0-degree direction: unknown, to be determined from scan data
+
+## Arena (not a perfect rectangle: walls have small jogs)
+Frame: origin = bottom-left inner corner, x along bottom wall (to the right), y along left wall (up).
+- Top wall: 311 cm
+- Bottom wall: 286.5 cm
+- Left wall: 468.5 cm
+- Right wall: 454.5 cm
+
+## Start pose (marked with tape)
+- LiDAR centre: 40 cm from left wall, 219 cm from bottom wall -> LiDAR at (0.40, 2.19)
+- Robot faces the right wall (+x), theta = 0
+- Robot centre ~ (0.435, 2.19)
+
+## Boxes (both taller than the LiDAR), each 36 x 21 cm
+- Box 1 (long side horizontal): left edge 64 cm from left wall, top edge 53 cm from top wall
+- Box 2 (long side vertical): right edge 45 cm from right wall, bottom edge 165 cm from bottom wall
+
+Wall jogs and exact corner coordinates to be refined from the `map_scan_start` LiDAR scan.
+
+## Bags recorded
+| Bag | What | Notes |
+|---|---|---|
+| static_60s | robot stationary ~94 s inside arena | sensor noise / gyro bias |
+| map_scan_start | stationary at start pose, 27 s (scan, tf, odom only) | build known map for PF |
+| straight_1..3 | drive_distance 1.0 m @ 0.15 m/s from start, facing +x | ~3 s stationary before and after motion |
+
+## Straight-line ground truth (tape measure, LiDAR centre, cm)
+| Bag | Start (left, bottom) | End (left, bottom) | Forward | Lateral |
+|---|---|---|---|---|
+| straight_1 | (40, 219) not double-checked | (149, 215) | 109 | -4 (right) |
+| straight_2 | (40, 219) | (144.5, 216) | 104.5 | -3 (right) |
+| straight_3 | (40, 219) | (142, 222) | 102 | +3 (left) |
+
+Commanded 1.0 m; robot consistently overshoots (~5% mean). Lateral error is random, +-3-4 cm.
+Initial heading was set by eye (human error of a few degrees possible: 2 deg -> ~3.5 cm lateral over 1 m).
+Hand measurements are approx. +-1 cm.
+
+## Rotation tests (rotate_angle +-2*pi @ 0.5 rad/s, at start pose)
+| Bag | Command | Front offset from tape after rotation |
+|---|---|---|
+| rotate_1 | +6.2832 (CCW) | 0 cm |
+| rotate_2 | -6.2832 (CW) | 0 cm |
+rotate_angle uses the robot's IMU-fused heading, so true rotation is accurate.
+To do offline: compare encoder-only heading vs gyro heading in these bags (wheel scrubbing).
+
+## Square tests (square.sh: 4 x [drive_distance 1.0 m, rotate_angle +90 deg], CCW, from start pose)
+Path corners (LiDAR): (0.40,2.19) -> (1.40,2.19) -> (1.40,3.19) -> (0.40,3.19) -> back.
+| Bag | Start (left, bottom) | End (left, bottom) | Position error |
+|---|---|---|---|
+| square_1lap | (40, 219) | (35.5, 226) | dx -4.5, dy +7 -> ~8.3 cm |
+| square_3laps | (40, 219) | (35, 219) | dx -5, dy 0 -> ~5 cm |
+Robot steers with its own internal dead reckoning (= uncorrected baseline for the live-demo comparison).
+## Free drive
+| Bag | What | Start (left, bottom) | End (left, bottom) |
+|---|---|---|---|
+| free_drive | teleop_twist_keyboard (speed 0.15, turn 0.5), ~2 min, loops around both boxes, returned near start by hand | (40, 219) | (41, 216) |
+Robot passed closer than 20 cm to walls/boxes in places (gaps between boxes and walls are narrow).
+
+Errors partly cancel over laps, so end-point error alone is not a reliable drift metric: use full trajectory vs LiDAR.
