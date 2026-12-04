@@ -1,0 +1,21 @@
+# Course material (not ours to redistribute)
+Assignment/
+DFA_2026_Lecture*.pptx
+Lecture*_DFA_part*.ipynb
+Lecture* DFA_part*.ipynb
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Generated output
+results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
