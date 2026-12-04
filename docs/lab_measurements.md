@@ -69,5 +69,6 @@ Robot steers with its own internal dead reckoning (= uncorrected baseline for th
 |---|---|---|---|
 | free_drive | teleop_twist_keyboard (speed 0.15, turn 0.5), ~2 min, loops around both boxes, returned near start by hand | (40, 219) | (41, 216) |
 Robot passed closer than 20 cm to walls/boxes in places (gaps between boxes and walls are narrow).
+Collision: right bumper hit the wall while turning around a box (operator noticed it; confirmed by `/robot_9/hazard_detection` BUMP events at t = 35.0 s and 36.5 s after bag start). Expect wheel slip / pose jump around that moment.
 
 Errors partly cancel over laps, so end-point error alone is not a reliable drift metric: use full trajectory vs LiDAR.
