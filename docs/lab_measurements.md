@@ -78,3 +78,13 @@ Errors partly cancel over laps, so end-point error alone is not a reliable drift
 | free_drive | teleop_twist_keyboard (speed 0.15, turn 0.5), ~2 min, loops around both boxes, returned near start by hand | (40, 219) | (41, 216) |
 Robot passed closer than 20 cm to walls/boxes in places (gaps between boxes and walls are narrow).
 Collision: right bumper hit the wall while turning around a box (operator noticed it; confirmed by `/robot_9/hazard_detection` BUMP events at t = 35.0 s and 36.5 s after bag start). Expect wheel slip / pose jump around that moment.
+
+## Reference map for the Particle Filter (slam_toolbox)
+Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
+- Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])
+- How: static TF `base_link -> laser` (x=-0.035) published to `/robot_9/tf_static`; `async_slam_toolbox_node`
+  (mapping, resolution 0.025, tf remapped to `/robot_9/tf`), lifecycle configure + activate by hand;
+  teleop ~2-3 min around both boxes, back to start; saved with `nav2_map_server map_saver_cli`.
+- Map is clean: closed walls, both boxes visible. Its `map` frame = robot odom frame at SLAM start, so it is rotated
+  (~165 deg) relative to our arena frame: transform to be fitted offline.
+- Mapping run was not recorded as a bag.
