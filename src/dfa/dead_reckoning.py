@@ -20,6 +20,19 @@ class DeadReckoning:
         self.pose = np.array([x, y, th])
         return self.pose
 
+    def run_with_heading(self, t, v, theta):
+        """Integrate position using a heading that was estimated elsewhere (e.g. a Kalman filter)."""
+        poses = np.empty((len(t), 3))
+        poses[0] = self.pose
+        x, y = self.pose[:2]
+        for k in range(1, len(t)):
+            dt = t[k] - t[k - 1]
+            x += v[k - 1] * np.cos(theta[k - 1]) * dt
+            y += v[k - 1] * np.sin(theta[k - 1]) * dt
+            poses[k] = (x, y, theta[k])
+        self.pose = poses[-1].copy()
+        return poses
+
     def run(self, t, v, omega):
         """Integrate a whole recording. Returns poses of shape (N, 3), one per timestamp."""
         poses = np.empty((len(t), 3))

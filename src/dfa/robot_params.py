@@ -2,7 +2,8 @@
 import numpy as np
 
 WHEEL_RADIUS = 0.036       # m   (wheel_vels are in rad/s -> multiply by this to get m/s)
-WHEEL_BASE = 0.233         # m   distance between the wheels (tf_static: wheels at y = +-0.1165)
+WHEEL_RADIUS_CAL = WHEEL_RADIUS / 1.016   # m   calibrated in step 21 (wheels over-count distance by 1.6 %)
+WHEEL_BASE = 0.233        # m   distance between the wheels (tf_static: wheels at y = +-0.1165)
 LIDAR_OFFSET_X = -0.035    # m   LiDAR is 3.5 cm behind the robot centre
 
 # Start pose in the arena frame (origin = bottom-left inner corner, x along bottom wall)
