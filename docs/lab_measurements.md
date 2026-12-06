@@ -19,6 +19,13 @@ Photos: `pics/` (arena overview x2, hand sketch of robot + arena).
 - TF: Create 3 publishes `odom -> base_link` on `/robot_9/tf`; there is NO `base_link -> laser` transform
   (must be added: x=-0.035, y=0, yaw=0).
 
+## Sensor units (checked offline on square_1lap)
+- `/robot_9/wheel_vels` (`velocity_left/right`) are WHEEL ANGULAR speeds in rad/s, not m/s.
+  Multiply by wheel radius r = 0.036 m: driving at commanded 0.15 m/s gives ~4.17 rad/s -> 0.149 m/s.
+- `/robot_9/imu` `angular_velocity.z` is the yaw rate in rad/s (CCW positive); turns at commanded 0.5 rad/s read ~0.50.
+- `/robot_9/wheel_ticks`: ~2240 ticks per metre of wheel travel (consistent with 508.8 ticks/rev, r = 0.036).
+- `/robot_9/odom` yaw starts at ~2.87 rad (~164 deg) in the robot's own odom frame; it wraps from +pi to -pi.
+
 ## Arena (not a perfect rectangle: walls have small jogs)
 Frame: origin = bottom-left inner corner, x along bottom wall (to the right), y along left wall (up).
 - Top wall: 311 cm
