@@ -13,7 +13,7 @@ SIGMA_GYRO = 0.010          # rad/s  gyro z while moving (at rest the firmware o
 SIGMA_ALPHA = 0.31          # rad/s^2 std of angular acceleration d(omega)/dt during motion
 
 # --- systematic errors (not noise: these are offsets / scale factors) ---
-GYRO_MEAN_STRAIGHT = -0.0029   # rad/s  gyro mean while the wheels say 'straight' (real curve or bias? -> check with LiDAR)
+GYRO_MEAN_STRAIGHT = -0.0029   # rad/s  gyro mean while the wheels say 'straight' (step 23 LiDAR/ICP: a real slight curve, NOT gyro bias)
 DISTANCE_RATIO = 1.016         # wheel distance / tape distance (3 straight runs, std 0.004)
 
 # --- LiDAR (robot static, 736 scans) ---

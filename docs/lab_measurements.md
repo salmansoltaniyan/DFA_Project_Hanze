@@ -86,6 +86,16 @@ Errors partly cancel over laps, so end-point error alone is not a reliable drift
 Robot passed closer than 20 cm to walls/boxes in places (gaps between boxes and walls are narrow).
 Collision: right bumper hit the wall while turning around a box (operator noticed it; confirmed by `/robot_9/hazard_detection` BUMP events at t = 35.0 s and 36.5 s after bag start). Expect wheel slip / pose jump around that moment.
 
+## Findings from offline analysis (steps 21-23)
+- Gyro is zeroed by the firmware while the robot is still (std ~1e-6 rad/s), so gyro noise is measured while moving: ~0.010 rad/s.
+- Wheel distance over-counts by 1.6 % (3 straight runs) -> calibrated wheel radius 35.4 mm.
+- The LiDAR start scan shows the arena is NOT the tape rectangle: the right wall is at x ~ 2.95-3.2 m, slanted, with a jog
+  near y ~ 2.3; the top wall has a step near x ~ 0.75. Use the LiDAR reference scan / map as geometry, not the tape numbers.
+- ICP scan matching against the start scan (step 23) reproduces the tape end points within 0.7-2.5 cm.
+- Initial heading (robot placed by eye) differed per run by -2.6 to +1.0 deg relative to map_scan_start;
+  over a run the gyro heading drifts only <= ~0.5 deg vs LiDAR. So the gyro mean of -0.0029 rad/s while 'driving straight'
+  is a real slight curve of the robot, not a gyro bias.
+
 ## Reference map for the Particle Filter (slam_toolbox)
 Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
 - Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])
