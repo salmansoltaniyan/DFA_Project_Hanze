@@ -53,4 +53,35 @@ class BagReader:
         t0 = min(a[0, 0] for a in arrays.values())
         for a in arrays.values():
             a[:, 0] -= t0
-        return SensorLog(*(arrays[t] for t in self.TOPICS))
+        log = SensorLog(*(arrays[t] for t in self.TOPICS))
+        log.t0 = t0
+        return log
+
+    def read_scans(self, bag_dir, topic='/scan', t0=None):
+        """LiDAR scans. t0: absolute start time to subtract (e.g. SensorLog.t0), default = first scan."""
+        times, ranges = [], []
+        with AnyReader([Path(bag_dir)], default_typestore=self.typestore) as reader:
+            conns = [c for c in reader.connections if c.topic == topic]
+            for conn, _, raw in reader.messages(connections=conns):
+                m = reader.deserialize(raw, conn.msgtype)
+                times.append(_stamp(m))
+                ranges.append(np.asarray(m.ranges, dtype=float))
+                angle_min, angle_inc = m.angle_min, m.angle_increment
+                range_min, range_max = m.range_min, m.range_max
+        times = np.array(times)
+        angles = angle_min + angle_inc * np.arange(len(ranges[0]))
+        return ScanLog(times - (times[0] if t0 is None else t0), angles, np.array(ranges),
+                       range_min, range_max)
+
+
+class ScanLog:
+    """LiDAR scans: t (N,), angles (B,) [rad, 0 = robot forward, CCW], ranges (N, B) [m]."""
+
+    def __init__(self, t, angles, ranges, range_min, range_max):
+        self.t, self.angles, self.ranges = t, angles, ranges
+        self.range_min, self.range_max = range_min, range_max
+
+    def valid(self):
+        """Boolean mask (N, B) of usable range readings."""
+        r = self.ranges
+        return np.isfinite(r) & (r > self.range_min) & (r < self.range_max)
