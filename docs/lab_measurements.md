@@ -138,7 +138,7 @@ Collision: right bumper hit the wall while turning around a box (operator notice
 - Walls only (both boxes removed from the map): RMSE unchanged on straight/square runs, 1.9 cm (max 8.3 cm) on free_drive.
 
 ## Final comparison (step 27, src/step27_evaluation.py)
-Pooled over the 6 recordings (4 971 ICP poses, 31 m driven), position error vs ICP:
+Pooled over the 6 recordings (4 204 ICP poses, 32.9 m driven), position error vs ICP:
 | method | RMSE | 95 % | max | heading RMSE | end vs tape (mean) |
 |---|---|---|---|---|---|
 | DR wheels only | 16.7 cm | 42.8 cm | 82.9 cm | 7.7 deg | 11.9 cm |
