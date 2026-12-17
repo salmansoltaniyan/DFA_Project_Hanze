@@ -22,3 +22,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Private study material and the course report (local only, never pushed)
+personal_learning/
+report/
+
+# Archives
+*.rar
