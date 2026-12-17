@@ -122,6 +122,21 @@ Collision: right bumper hit the wall while turning around a box (operator notice
   their error. sigma_c x 0.7 gives a consistent NIS (95.5 % inside 5.99) with the same accuracy.
 - Run time per scan: corner extraction ~3.5 ms + EKF update ~0.7 ms (a scan arrives every 123 ms): fast enough to run live.
 
+## Findings from the particle filter (step 26)
+- Map registration (offline, once): the slam_toolbox map frame is rotated 170.15 deg relative to the arena frame
+  (arena origin at (-2.794, 1.912) in the map frame); start scan on the map walls with 1.0 cm rms, 100 % inliers.
+- MCL with a likelihood field (distance transform of the occupied cells), 500 particles, 90 of 720 beams,
+  sigma_hit 10 cm, log-likelihood tempered by 10 (neighbouring beams are correlated), motion noise 10x the measured
+  per-sample sigmas, systematic resampling at N_eff < N/2 with 1 cm / 0.5 deg roughening. 2.4 ms per scan.
+- Tracking from the tape start: position RMSE vs ICP 0.8-1.5 cm (3 seeds, sd <= 0.07 cm), end point vs tape 0.5-3.3 cm.
+  The PF localises in the map (absolute), so it also corrects the by-eye placement of the robot (straight_1: 0.8 cm
+  vs 2.9 cm for EKF-SLAM).
+- Global localisation (5000 particles uniform over the free space, unknown heading): converged within 1.0-3.5 s in all
+  12 trials (3 recordings x 4 seeds), while the robot was still standing. Without tempering the weights collapsed on one
+  particle after the first scan (3 of 8 trials never recovered, twice in the mirror-symmetric pose 2.2 m away);
+  without roughening it took 15-30 s.
+- Walls only (both boxes removed from the map): RMSE unchanged on straight/square runs, 1.9 cm (max 8.3 cm) on free_drive.
+
 ## Reference map for the Particle Filter (slam_toolbox)
 Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
 - Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])
