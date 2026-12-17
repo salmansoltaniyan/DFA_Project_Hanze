@@ -137,6 +137,18 @@ Collision: right bumper hit the wall while turning around a box (operator notice
   without roughening it took 15-30 s.
 - Walls only (both boxes removed from the map): RMSE unchanged on straight/square runs, 1.9 cm (max 8.3 cm) on free_drive.
 
+## Final comparison (step 27, src/step27_evaluation.py)
+Pooled over the 6 recordings (4 971 ICP poses, 31 m driven), position error vs ICP:
+| method | RMSE | 95 % | max | heading RMSE | end vs tape (mean) |
+|---|---|---|---|---|---|
+| DR wheels only | 16.7 cm | 42.8 cm | 82.9 cm | 7.7 deg | 11.9 cm |
+| DR wheels + gyro heading KF | 1.9 cm | 3.7 cm | 5.2 cm | 0.26 deg | 2.4 cm |
+| /odom (baseline) | 7.7 cm | 18.9 cm | 26.7 cm | 0.56 deg | 6.3 cm |
+| EKF-SLAM | 1.3 cm | 2.2 cm | 4.4 cm | 0.25 deg | 2.4 cm |
+| Particle filter | 1.1 cm | 1.9 cm | 3.9 cm | 0.33 deg | 1.7 cm |
+Wheel-only heading fails in turns (wheel scrubbing): 83 cm after 12.7 m of free driving. The two filters keep the
+median error at ~1-1.5 cm over the whole distance, while dead reckoning grows with it.
+
 ## Reference map for the Particle Filter (slam_toolbox)
 Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
 - Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])
