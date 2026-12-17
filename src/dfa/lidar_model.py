@@ -61,6 +61,19 @@ def inverse_range_bearing(pose, z, d=rp.LIDAR_OFFSET_X):
     return np.array([sx + z[0] * np.cos(th + z[1]), sy + z[0] * np.sin(th + z[1])])
 
 
+
+def inverse_range_bearing_jacobians(pose, z, d=rp.LIDAR_OFFSET_X):
+    """G_x = dg/d(pose) (2x3) and G_z = dg/dz (2x2) of the inverse model
+    g(pose, z) = [x + d cos(th) + r cos(th + phi),  y + d sin(th) + r sin(th + phi)]  (EKF-SLAM, new landmark)."""
+    th = pose[2]
+    r, phi = z
+    ca, sa = np.cos(th + phi), np.sin(th + phi)
+    G_x = np.array([[1.0, 0.0, -d * np.sin(th) - r * sa],
+                    [0.0, 1.0, d * np.cos(th) + r * ca]])
+    G_z = np.array([[ca, -r * sa],
+                    [sa, r * ca]])
+    return G_x, G_z
+
 # ---------------------------------------------------------------- heading from walls
 def wall_direction(points, max_gap=0.05, max_range=3.0):
     """Dominant wall direction (mod 90 deg) of a scan in the robot frame.

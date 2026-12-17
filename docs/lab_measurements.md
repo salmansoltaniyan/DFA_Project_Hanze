@@ -108,6 +108,20 @@ Collision: right bumper hit the wall while turning around a box (operator notice
   sigma_c / r: R(r) = diag(sigma_c^2, (sigma_c / r)^2), 95.5 % of detections inside the 95 % chi-square gate.
   Box corners closer than 1 m are worse than this model (bearing sd ~3 deg).
 
+## Findings from EKF-SLAM (step 25)
+- Inputs v (wheels, calibrated radius) and omega (gyro), Q = V M V^T with the measured sigmas; corners as measurements
+  with R(r) from step 24; P0 = 0 (the map frame is the tape start pose). Unknown map: landmarks are added by the filter.
+- Data association: nearest neighbour with a Mahalanobis gate (9.21), same corner type, one detection per landmark per scan;
+  new landmark only if d^2 > 13.82 for all and no landmark of that type within 25 cm; tentative landmarks that are not
+  used 3 times within 24 scans are removed. Result: 4 (straight), 6 (square) and 8 (free_drive) landmarks, every one a real
+  corner (error vs the step-24 reference corners 0.2-4 cm, one sparsely seen box corner 8 cm).
+- Position RMSE vs ICP: EKF-SLAM 0.6-2.9 cm, dead reckoning 0.9-3.3 cm, /odom 1.5-14.8 cm. End point vs tape: EKF 0.6-3.2 cm.
+  The arena is small and the runs are short, so dead reckoning with the gyro is already good; differences below ~1 cm are
+  within the error of the ICP reference itself.
+- NIS mean 0.91 (expected 2): R from step 24 is conservative, because sigma_c was measured against ICP poses and includes
+  their error. sigma_c x 0.7 gives a consistent NIS (95.5 % inside 5.99) with the same accuracy.
+- Run time per scan: corner extraction ~3.5 ms + EKF update ~0.7 ms (a scan arrives every 123 ms): fast enough to run live.
+
 ## Reference map for the Particle Filter (slam_toolbox)
 Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
 - Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])
