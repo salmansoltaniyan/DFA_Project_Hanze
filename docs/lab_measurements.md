@@ -96,6 +96,18 @@ Collision: right bumper hit the wall while turning around a box (operator notice
   over a run the gyro heading drifts only <= ~0.5 deg vs LiDAR. So the gyro mean of -0.0029 rad/s while 'driving straight'
   is a real slight curve of the robot, not a gyro bias.
 
+## Findings from corner extraction (step 24)
+- LiDAR timing: one sweep takes 0.123 s and the scan stamp is at the END of the sweep, with the beam at +180 deg
+  measured first. While turning this biases corner bearings by about omega * 0.044-0.066 s (up to 2 deg at 0.5 rad/s);
+  deskewing every beam with the gyro and wheel speed removes it (residual 0.004 s).
+- 8 corners are found again and again: the 4 inner arena corners and 2 corners of each box (box 2: 37.8 cm apart,
+  tape 36 cm). About 3.2 corners per scan; at least 2 in 88-100 % of the scans.
+- Extending a box face until it meets a wall gives false corners (e.g. box 2 top face + right wall at (3.05, 1.96)).
+  They are rejected by checking that the LiDAR beam to the middle of the gap ends there (a real, sparsely seen wall).
+- Corner position error is about 1.7 cm in every direction (vs ICP reference poses), so the bearing error is
+  sigma_c / r: R(r) = diag(sigma_c^2, (sigma_c / r)^2), 95.5 % of detections inside the 95 % chi-square gate.
+  Box corners closer than 1 m are worse than this model (bearing sd ~3 deg).
+
 ## Reference map for the Particle Filter (slam_toolbox)
 Instructor approved slam_toolbox ONLY for building the PF reference map (EKF-SLAM is our own code).
 - Files: `maps/arena_map.pgm` + `maps/arena_map.yaml` (160 x 214 px, 0.025 m/px, origin [-6.761, -2.779, 0])

@@ -22,3 +22,7 @@ BEAM_SPACING = np.radians(0.4993)
 SIGMA_BEARING_QUANT = BEAM_SPACING / np.sqrt(12)   # rad  bearing quantisation of a single beam (~0.14 deg)
 
 M_CONTROL = np.diag([SIGMA_V ** 2, SIGMA_GYRO ** 2])   # control-space noise for EKF / PF with gyro heading
+
+# --- corner landmarks (step 24: 15 491 detections in 6 recordings vs ICP reference poses) ---
+SIGMA_CORNER = 0.017           # m    position error of an extracted corner, about the same in every direction
+                               #      -> R(r) = diag(SIGMA_CORNER^2, (SIGMA_CORNER / r)^2)  (landmarks.corner_covariance)
