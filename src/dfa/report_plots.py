@@ -29,8 +29,10 @@ def plot_trajectories(panels, walls, ref_corners, path):
         ax.set_xlabel('x [m]')
         ax.grid(alpha=0.3)
     np.atleast_1d(axes)[0].set_ylabel('y [m]')
-    np.atleast_1d(axes)[-1].legend(loc='lower right', framealpha=0.9)
-    fig.tight_layout()
+    # one legend for both panels, below them, so it covers no data
+    handles, labels = np.atleast_1d(axes)[-1].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='lower center', ncol=4, frameon=False, markerscale=1.5)
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     fig.savefig(path, dpi=200)
     plt.close(fig)
 
@@ -55,20 +57,23 @@ def plot_error_vs_distance(curves, path):
 
 def plot_error_time(t, errs, band, path, title):
     """errs: {method: (t, pos_err)}; band: (t, 2-sigma) of EKF-SLAM."""
-    fig, ax = plt.subplots(figsize=(7.0, 2.2))
+    fig, ax = plt.subplots(figsize=(7.0, 2.6))
     for name, (tt, e) in errs.items():
         st = dict(METHOD_STYLE[name])
         if name in ('EKF-SLAM', 'PF'):
             ax.plot(tt, 100 * e, '.', ms=1.8, color=st['color'], label=name)
         else:
             ax.plot(tt, 100 * e, label=name, **st)
-    ax.fill_between(band[0], 0, 100 * band[1], color='#1f77b4', alpha=0.15, lw=0, label='EKF-SLAM $2\\sigma$')
+    ax.fill_between(band[0], 0.01, 100 * band[1], color='#1f77b4', alpha=0.15, lw=0, label='EKF-SLAM $2\\sigma$')
     ax.set_xlabel('time [s]')
     ax.set_ylabel('position error [cm]')
-    ax.set_ylim(0, 20)
-    ax.set_title(title)
-    ax.grid(alpha=0.3)
-    ax.legend(ncol=6, loc='upper left')
+    # log scale: wheel-only DR reaches ~80 cm while the filters stay at ~1 cm; all curves must stay visible
+    peak = max(np.nanmax(100 * e) for _, e in errs.values())
+    ax.set_yscale('log')
+    ax.set_ylim(0.1, 10 ** np.ceil(np.log10(peak)))
+    ax.grid(alpha=0.3, which='both')
+    # legend above the axes (no title there: the report caption names the run)
+    ax.legend(ncol=6, loc='lower center', bbox_to_anchor=(0.5, 1.0), frameon=False)
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
